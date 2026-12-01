@@ -133,88 +133,100 @@ menuButton.addEventListener("click", function() {
 
 });
 
-// Contact Form Validation
+
+// CONTACT FORM CONNECTED TO BACKEND
 
 const contactForm = document.getElementById("contactForm");
-
 const formStatus = document.getElementById("formStatus");
 
-contactForm.addEventListener("submit", function(event) {
+contactForm.addEventListener("submit", async function(event) {
 
     // Stop the page from refreshing
-
     event.preventDefault();
 
     // Get values from input fields
-
     const name = document.getElementById("name").value.trim();
-
     const email = document.getElementById("email").value.trim();
-
     const subject = document.getElementById("subject").value.trim();
-
     const message = document.getElementById("message").value.trim();
 
-
     // Check name
-
     if (name === "") {
-
         formStatus.textContent = "Please enter your name.";
         formStatus.style.color = "red";
         return;
-
     }
 
-
     // Check email
-
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(email)) {
-
         formStatus.textContent = "Please enter a valid email address.";
         formStatus.style.color = "red";
         return;
-
     }
 
-
     // Check subject
-
     if (subject === "") {
-
         formStatus.textContent = "Please enter a subject.";
         formStatus.style.color = "red";
         return;
-
     }
 
-
     // Check message
-
     if (message.length < 10) {
-
         formStatus.textContent = "Message must contain at least 10 characters.";
         formStatus.style.color = "red";
         return;
+    }
+
+    // Send information to backend
+    try {
+
+        formStatus.textContent = "Sending your message...";
+        formStatus.style.color = "blue";
+
+        const response = await fetch("http://localhost:3000/api/contact", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                subject: subject,
+                message: message
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Something went wrong.");
+        }
+
+        // Display backend response
+        formStatus.textContent = result.message;
+        formStatus.style.color = "green";
+
+        // Clear form after successful submission
+        contactForm.reset();
+
+    } catch (error) {
+
+        formStatus.textContent =
+            "Unable to send your message. Please try again.";
+
+        formStatus.style.color = "red";
+
+        console.error("Contact form error:", error);
 
     }
 
-
-    // All validations passed
-
-    formStatus.textContent =
-        "Thank you, " + name + "! Your form is valid.";
-
-    formStatus.style.color = "green";
-
-
-    // Clear the form
-
-    contactForm.reset();
-
 });
+
 // TYPING ANIMATION
 
 const typingElement = document.getElementById("typing");

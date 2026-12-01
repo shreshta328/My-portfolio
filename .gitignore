@@ -1,0 +1,10 @@
+# Node.js dependencies
+node_modules/
+
+# Private database files
+backend/*.db
+
+# Private environment settings
+backend/.env
+# Local admin messages page 
+messages.html
